@@ -4,8 +4,6 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from datetime import datetime
 from typing import Optional
-from threading import Lock
-from time import monotonic
 
 from fastapi import (
     APIRouter,
@@ -42,6 +40,8 @@ from app.crud.crud_detection import (
 )
 
 from app.crud.crud_alert import create_alert
+from app.core.config import settings
+from app.services.esp32_service import trigger_esp32
 
 
 logger = logging.getLogger(__name__)
@@ -51,11 +51,35 @@ router = APIRouter()
 MAX_FILE_SIZE = 10 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png"}
-# Prevent repeated webcam records for the same species.
-WEBCAM_COOLDOWN_SECONDS = 5
 
-_webcam_last_saved = {}
-_webcam_cooldown_lock = Lock()
+
+async def _maybe_trigger_esp32(detections: list[dict]) -> None:
+    """
+    Optionally trigger the ESP32 after a saved wildlife detection.
+    Disabled by default until the firmware behavior is confirmed.
+    """
+    if not settings.ESP32_AUTO_ACTIVATE:
+        return
+
+    wildlife = [item for item in detections if item.get("is_wildlife")]
+    if not wildlife:
+        return
+
+    # Prefer the highest threat; use that animal's calculated servo angle.
+    threat_rank = {"high": 2, "medium": 1, "low": 0}
+    selected = max(
+        wildlife,
+        key=lambda item: threat_rank.get(item.get("threat_level", "low"), 0),
+    )
+
+    try:
+        await trigger_esp32(
+            angle=selected.get("servo_angle", 90),
+            harmful=True,
+        )
+    except Exception:
+        # Detection/database results remain successful if hardware is offline.
+        logger.exception("ESP32 automatic deterrent activation failed.")
 
 
 @router.get("/", summary="List and filter detection history")
@@ -202,6 +226,9 @@ async def upload_image(
 
                 generated_alerts.append(saved_alert)
 
+        # Optional hardware activation (disabled by default in .env).
+        await _maybe_trigger_esp32(result["detections"])
+
         # Step 4: Return the final response after processing all detections.
         return {
             "status": "success",
@@ -236,155 +263,6 @@ async def upload_image(
         raise HTTPException(
             status_code=500,
             detail="An error occurred while processing or saving detections.",
-        )
-
-    finally:
-        if temp_path is not None and temp_path.exists():
-            temp_path.unlink()
-
-        await file.close()
-
-
-@router.post("/webcam-frame", summary="Detect Wildlife in Webcam Frame")
-async def detect_webcam_frame(
-    file: UploadFile = File(...),
-    db: Session = Depends(get_db),
-):
-    """Detect objects in webcam frames, save records, and generate wildlife alerts."""
-
-    extension = Path(file.filename or "").suffix.lower()
-
-    if extension not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=400,
-            detail="Only JPG, JPEG and PNG images are supported.",
-        )
-
-    image_bytes = await file.read(MAX_FILE_SIZE + 1)
-
-    if not image_bytes:
-        raise HTTPException(
-            status_code=400,
-            detail="Uploaded webcam frame is empty.",
-        )
-
-    if len(image_bytes) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail="Webcam frame must not exceed 10 MB.",
-        )
-
-    is_jpeg = image_bytes.startswith(b"\xff\xd8\xff")
-    is_png = image_bytes.startswith(b"\x89PNG\r\n\x1a\n")
-
-    if not (is_jpeg or is_png):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid webcam image format.",
-        )
-
-    temp_path = None
-
-    try:
-        with NamedTemporaryFile(
-            suffix=extension,
-            delete=False,
-        ) as temp_file:
-            temp_file.write(image_bytes)
-            temp_path = Path(temp_file.name)
-
-        # Step 1: Run YOLO detection.
-        result = detect_wildlife(str(temp_path))
-
-        saved_records = []
-        generated_alerts = []
-
-        # Step 2: Save detections with a per-species cooldown.
-        for detection in result["detections"]:
-
-            species = detection["species"]
-            species_key = species.strip().lower()
-            current_time = monotonic()
-
-            with _webcam_cooldown_lock:
-
-                last_saved = _webcam_last_saved.get(species_key)
-
-                if (
-                    last_saved is not None
-                    and current_time - last_saved < WEBCAM_COOLDOWN_SECONDS
-                ):
-                    continue
-
-                # Reserve this species' cooldown.
-                _webcam_last_saved[species_key] = current_time
-
-            detection_data = DetectionCreate(
-                species=species,
-                confidence=detection["confidence"],
-                bounding_box=detection["bounding_box"],
-                image_path=None,
-                threat_level=detection["threat_level"],
-            )
-
-            saved_detection = save_detection(
-                db=db,
-                detection_in=detection_data,
-            )
-
-            saved_records.append(saved_detection)
-
-            # Step 3: Generate alerts only for wildlife.
-            if detection["is_wildlife"]:
-
-                alert_data = AlertCreate(
-                    detection_id=saved_detection.id,
-                    threat_level=detection["threat_level"],
-                    status="active",
-                    deterrent_action=None,
-                )
-
-                saved_alert = create_alert(
-                    db=db,
-                    alert_in=alert_data,
-                )
-
-                generated_alerts.append(saved_alert)
-
-        # Step 4: Return detection and database information.
-        return {
-            "status": "success",
-            "source": "webcam",
-            "detections_saved": len(saved_records),
-            "alerts_generated": len(generated_alerts),
-            "result": result,
-
-            "saved_detections": [
-                DetectionResponse.model_validate(record).model_dump()
-                for record in saved_records
-            ],
-
-            "generated_alerts": [
-                AlertResponse.model_validate(alert).model_dump()
-                for alert in generated_alerts
-            ],
-        }
-
-    except HTTPException:
-        raise
-
-    except Exception as error:
-        db.rollback()
-
-        logger.error(
-            "Webcam frame detection or database saving failed: %s",
-            error,
-            exc_info=True,
-        )
-
-        raise HTTPException(
-            status_code=500,
-            detail="An error occurred while processing or saving the webcam frame.",
         )
 
     finally:

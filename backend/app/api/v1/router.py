@@ -8,6 +8,8 @@ from app.api.v1.endpoints import (
     zones,
     dashboard,
     auth,
+    esp32,
+    live,
 )
 
 api_router = APIRouter()
@@ -32,3 +34,10 @@ api_router.include_router(devices.router, prefix="/devices", tags=["Devices"])
 
 # Farm Zones Management
 api_router.include_router(zones.router, prefix="/zones", tags=["Zones"])
+
+
+# ESP32 Hardware Control
+api_router.include_router(esp32.router)
+
+# Live Camera Streaming
+api_router.include_router(live.router, prefix="/live", tags=["Live Monitoring"])

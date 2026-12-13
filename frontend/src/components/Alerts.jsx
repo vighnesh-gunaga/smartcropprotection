@@ -19,7 +19,7 @@ import {
 
 const PAGE_SIZE = 8;
 
-export default function Alerts() {
+export default function Alerts({ onAlertsChanged } = {}) {
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,6 +55,7 @@ export default function Alerts() {
     try {
       await acknowledgeAlert(alertId);
       await fetchAlerts();
+      if (onAlertsChanged) await onAlertsChanged();
     } catch (err) {
       console.error("Failed to acknowledge alert:", err);
       setError(
@@ -72,6 +73,7 @@ export default function Alerts() {
     try {
       await resolveAlert(alertId);
       await fetchAlerts();
+      if (onAlertsChanged) await onAlertsChanged();
     } catch (err) {
       console.error("Failed to resolve alert:", err);
       setError(

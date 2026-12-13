@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import List, Union
+from typing import Dict, List, Union
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -14,6 +14,47 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     HOST: str = "127.0.0.1"
     PORT: int = 8000
+    CAMERA_INDEX: int = 1
+    CAMERA_WIDTH: int = 1280
+    CAMERA_HEIGHT: int = 720
+    CAMERA_RECONNECT_INTERVAL_SECONDS: float = 3.0
+
+    @field_validator("CAMERA_INDEX")
+    @classmethod
+    def validate_camera_index(cls, v: int) -> int:
+        if v < 0:
+            raise ValueError("CAMERA_INDEX must be a non-negative integer.")
+        return v
+
+    @field_validator("CAMERA_WIDTH", "CAMERA_HEIGHT")
+    @classmethod
+    def validate_camera_dimensions(cls, v: int) -> int:
+        if v <= 0:
+            raise ValueError("CAMERA_WIDTH and CAMERA_HEIGHT must be positive integers.")
+        return v
+    DETECTION_CONFIDENCE_THRESHOLD: float = 0.35
+    CLASS_CONFIDENCE_THRESHOLDS: Dict[str, float] = {
+        "elephant": 0.35,
+        "monkey": 0.35,
+        "wild_boar": 0.30,
+        "cattle": 0.40,
+    }
+    DETECTION_IMGSZ: int = 640
+    DETECTION_AUGMENT: bool = False
+    DETECTION_NMS_IOU_THRESHOLD: float = 0.40
+    DETECTION_AGNOSTIC_NMS: bool = False
+    DETECTION_WILDLIFE_CROSS_CLASS_NMS_IOU: float = 0.50
+    DETECTION_LOW_LIGHT_PREPROCESS: bool = True
+    DETECTION_VERY_DARK_MEAN_THRESHOLD: float = 50.0
+    DETECTION_LOW_LIGHT_MEAN_THRESHOLD: float = 82.0
+    DETECTION_LOW_LIGHT_STD_THRESHOLD: float = 45.0
+    DETECTION_CLAHE_CLIP_LIMIT: float = 1.5
+    DETECTION_INTERVAL_SECONDS: float = 1.0
+    DETECTION_COOLDOWN_SECONDS: int = 5
+    ENABLE_TOY_MODEL: bool = False
+    ESP32_BASE_URL: str = "http://192.168.1.50"
+    # Enable only after confirming the ESP32 firmware command behavior.
+    ESP32_AUTO_ACTIVATE: bool = False
     
     # JWT Authentication Configuration
     JWT_SECRET_KEY: str

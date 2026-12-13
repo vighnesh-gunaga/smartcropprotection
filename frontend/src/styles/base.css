@@ -1,0 +1,116 @@
+/* =========================================
+   BASE STYLES & GLOBAL RESET
+========================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: var(--font-family);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth theme switching enabled strictly after first paint */
+html.theme-transitions body,
+html.theme-transitions .sidebar,
+html.theme-transitions .topbar,
+html.theme-transitions .surface-card,
+html.theme-transitions .stat-card,
+html.theme-transitions .analytics-card,
+html.theme-transitions .module-card,
+html.theme-transitions .verification-card,
+html.theme-transitions .webcam-section,
+html.theme-transitions .esp32-control,
+html.theme-transitions .alerts-section,
+html.theme-transitions .alert-card,
+html.theme-transitions .modal-card,
+html.theme-transitions .toast-item,
+html.theme-transitions .detection-table,
+html.theme-transitions .form-input,
+html.theme-transitions .form-select,
+html.theme-transitions .form-textarea,
+html.theme-transitions select {
+  transition: background-color var(--transition-theme),
+    color var(--transition-theme),
+    border-color var(--transition-theme);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 26px 28px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  .container {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 450px) {
+  .container {
+    padding: 12px;
+  }
+}

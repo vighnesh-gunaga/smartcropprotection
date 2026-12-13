@@ -1,0 +1,166 @@
+/* =========================================
+   DESIGN TOKENS — LIGHT MODE (DEFAULT)
+   Warm whites, soft neutral surfaces, forest green primary
+========================================= */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+
+  /* Core Surfaces */
+  --bg-primary: #f7f6f1;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-elevated: #efeee8;
+  --bg-hover: #e7e6df;
+
+  /* Sidebar Surfaces & Text */
+  --bg-sidebar: #f1f2ec;
+  --bg-sidebar-hover: #e5e8df;
+  --bg-sidebar-active: #deece2;
+  --border-sidebar: #dce0d7;
+  --text-sidebar: #223027;
+  --text-sidebar-active: #165b33;
+  --text-sidebar-muted: #5d6e62;
+  --sidebar-logo-bg: #deece2;
+  --sidebar-logo-text: #1b5e36;
+
+  /* Media & Console Surfaces (non-pure-black) */
+  --bg-media: #19201c;
+  --text-media: #e5ebe7;
+  --text-media-muted: #93a398;
+  --bg-console: #19201c;
+  --text-console: #dfe7e1;
+  --text-console-accent: #74c69d;
+
+  /* Modal Overlay */
+  --modal-backdrop: rgba(23, 34, 27, 0.48);
+
+  /* Borders */
+  --border-color: #dce0d8;
+  --border-strong: #c2c9be;
+
+  /* Typography */
+  --text-primary: #17221b;
+  --text-secondary: #415146;
+  --text-muted: #627267;
+  --text-on-accent: #ffffff;
+
+  /* Forest Green Primary & Semantic Accents */
+  --accent-green: #1b5e36;
+  --accent-green-hover: #144929;
+  --accent-green-dark: #144929;
+  --accent-green-soft: rgba(27, 94, 54, 0.11);
+
+  --accent-amber: #b45309;
+  --accent-amber-soft: rgba(180, 83, 9, 0.12);
+
+  --accent-red: #b91c1c;
+  --accent-red-soft: rgba(185, 28, 28, 0.1);
+
+  --accent-blue: #0369a1;
+  --accent-blue-soft: rgba(3, 105, 161, 0.1);
+
+  --accent-purple: #6d28d9;
+  --accent-purple-soft: rgba(109, 40, 217, 0.1);
+
+  /* Badge Text */
+  --badge-high-text: #991b1b;
+  --badge-medium-text: #92400e;
+  --badge-low-text: #14532d;
+  --badge-info-text: #075985;
+
+  /* Subtle Shadows */
+  --shadow-sm: 0 1px 2px rgba(23, 34, 27, 0.05);
+  --shadow-md: 0 2px 8px rgba(23, 34, 27, 0.07);
+  --shadow-lg: 0 8px 20px rgba(23, 34, 27, 0.11);
+
+  /* Radii & Transitions */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  --transition-fast: 0.16s ease;
+  --transition-theme: 0.22s ease;
+}
+
+/* =========================================
+   DARK MODE — DEEP CHARCOAL & DARK FOREST GREEN
+   Comfortable light text, muted green accents, no pure black
+========================================= */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Surfaces */
+  --bg-primary: #121714;
+  --bg-surface: #18201c;
+  --bg-card: #1e2823;
+  --bg-elevated: #25312b;
+  --bg-hover: #2c3a33;
+
+  /* Sidebar Surfaces & Text */
+  --bg-sidebar: #141b17;
+  --bg-sidebar-hover: #202b25;
+  --bg-sidebar-active: rgba(61, 148, 102, 0.2);
+  --border-sidebar: #28352e;
+  --text-sidebar: #d7e0da;
+  --text-sidebar-active: #7cc99d;
+  --text-sidebar-muted: #8b9c91;
+  --sidebar-logo-bg: rgba(61, 148, 102, 0.18);
+  --sidebar-logo-text: #7cc99d;
+
+  /* Media & Console Surfaces */
+  --bg-media: #101512;
+  --text-media: #dce5df;
+  --text-media-muted: #8b9c91;
+  --bg-console: #111714;
+  --text-console: #d5e0d9;
+  --text-console-accent: #7cc99d;
+
+  /* Modal Overlay */
+  --modal-backdrop: rgba(10, 14, 12, 0.68);
+
+  /* Borders */
+  --border-color: #2b3831;
+  --border-strong: #3c4d44;
+
+  /* Typography */
+  --text-primary: #edf2ee;
+  --text-secondary: #bcc8bf;
+  --text-muted: #8b9a90;
+  --text-on-accent: #f8faf9;
+
+  /* Muted Forest Green Primary & Semantic Accents */
+  --accent-green: #388e5c;
+  --accent-green-hover: #42a16a;
+  --accent-green-dark: #2c734a;
+  --accent-green-soft: rgba(56, 142, 92, 0.18);
+
+  --accent-amber: #d4942a;
+  --accent-amber-soft: rgba(212, 148, 42, 0.17);
+
+  --accent-red: #dc5b55;
+  --accent-red-soft: rgba(220, 91, 85, 0.17);
+
+  --accent-blue: #4ea8de;
+  --accent-blue-soft: rgba(78, 168, 222, 0.17);
+
+  --accent-purple: #9b7ede;
+  --accent-purple-soft: rgba(155, 126, 222, 0.17);
+
+  /* Badge Text */
+  --badge-high-text: #fca5a5;
+  --badge-medium-text: #fcd34d;
+  --badge-low-text: #86efac;
+  --badge-info-text: #93c5fd;
+
+  /* Subtle Elevation */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.38);
+}

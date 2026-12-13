@@ -1,52 +1,86 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.pytest_cache/
 
-# Virtual environments
+# ==============================
+# PYTHON
+# ==============================
 .venv/
 venv/
-env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
 
-# Secrets
+# ==============================
+# ENVIRONMENT VARIABLES
+# ==============================
 .env
 .env.*
 !.env.example
 
-# Frontend
+# ==============================
+# FRONTEND
+# ==============================
 node_modules/
 dist/
+build/
+.vite/
+npm-debug.log*
 
-# IDE
-.idea/
-.vscode/
+# ==============================
+# PYTHON MODEL WEIGHTS
+# ==============================
+*.pt
+*.pth
+*.onnx
 
-# OS
+# ==============================
+# DATASETS AND ARCHIVES
+# ==============================
+*.zip
+wildlife_dataset_7class_final/
+kaggle_download/
+
+# ==============================
+# MODEL EXPERIMENTS
+# ==============================
+backend/weights/v3_candidate_balanced/
+backend/weights/v5_download/
+model_comparison/
+
+# ==============================
+# CAMERA AND TEST OUTPUTS
+# ==============================
+backend/captures/
+backend/camera_test_frames/
+backend/camera_test_*.jpg
+backend/test_images/
+test_images/
+
+# ==============================
+# BACKUPS
+# ==============================
+*.backup
+*.backup-*
+*.presentation_backup
+*_before_*.py
+
+# ==============================
+# DUPLICATE PROJECTS
+# ==============================
+Fixed-Extracted/
+SmartCropProtectionApplication/
+
+# ==============================
+# GENERATED FILES
+# ==============================
+diagnostic/
+__pycache__/
 .DS_Store
 Thumbs.db
 
-# Database backups
-*.sql
-*.dump
+# Backup files and folders
 *.bak
-*.sqlite
-*.sqlite3
-
-# Temporary files
-temp/
-tmp/
-uploads/
-
-# Logs
-*.log
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Project backups
-backups/
-**/backups/
-
-# Backup source files
-backend/app/services/*_backup.py
+*_backup.py
+backend/backups/
+frontend/backups/
