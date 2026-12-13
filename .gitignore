@@ -84,3 +84,6 @@ Thumbs.db
 *_backup.py
 backend/backups/
 frontend/backups/
+
+# Local packaging script
+create_v4_zip.py
